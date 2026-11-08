@@ -21,13 +21,41 @@
   config.flake.factory.chromiecraft = {
     zip,
     installdir,
-  }: {pkgs, ...}: let
+  }: {
+    pkgs,
+    lib,
+    ...
+  }: let
+    # Runs inside a private user+mount namespace (see `launch` below). It
+    # overmounts /etc/hosts with the file given as $1, THEN starts the game.
+    inner = pkgs.writeShellApplication {
+      name = "chromiecraft-inner";
+      runtimeInputs = [
+        pkgs.unstable.wineWow64Packages.stagingFull
+        pkgs.util-linux
+      ];
+      text = ''
+        mount --bind "$1" /etc/hosts
+
+        # nscd answers host lookups from outside this namespace using the real
+        # /etc/hosts, bypassing the overmount above. Hide its socket so glibc
+        # falls back to reading /etc/hosts directly (i.e. our overmount).
+        if [ -d /run/nscd ]; then
+          mount -t tmpfs tmpfs /run/nscd
+        fi
+
+        shift
+        exec wine Wow.exe "$@"
+      '';
+    };
+
     launch = pkgs.writeShellApplication {
       name = "chromiecraft";
       runtimeInputs = [
         pkgs.unstable.wineWow64Packages.stagingFull
         pkgs.libarchive
         pkgs.local.wow-large-address-aware
+        pkgs.util-linux
       ];
       text = ''
         zip=${zip}
@@ -57,7 +85,22 @@
         fi
 
         cd "$gamedir"
-        exec wine Wow.exe "$@"
+
+        # ===================== Hang on quit fix ==============================
+        # The 3.3.5a client contacts these long-dead Blizzard services on quit;
+        # their IPs drop SYNs without sending RST, so the sockets sit in
+        # SYN-SENT and the client hangs on exit.
+        #
+        # Overmount /etc/hosts in a private mount namespace so ONLY this client
+        # resolves the domains to 127.0.0.1 (instant connection refused) —
+        # system-wide DNS resolution is unaffected.
+        hosts=$(mktemp)
+        trap 'rm -f "$hosts"' EXIT
+        cat /etc/hosts > "$hosts"
+        printf '127.0.0.1\tlauncher.worldofwarcraft.com us.scan.worldofwarcraft.com\n' >> "$hosts"
+
+        unshare --user --map-root-user --mount ${lib.getExe inner} "$hosts" "$@"
+        # =====================================================================
       '';
     };
   in {
