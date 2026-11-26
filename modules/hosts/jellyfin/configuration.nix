@@ -8,7 +8,6 @@
     imports = [
       inputs.self.modules.nixos.system-cli
       inputs.self.modules.nixos.prometheus-node-server
-      (inputs.self.factory.nix-auto-update {})
 
       (inputs.self.factory.mount-cifs {
         shareName = "mediasnek3";
@@ -102,9 +101,6 @@
   # Adding this host to the prometheus targets for the grafana host
   flake.modules.nixos.grafana = {
     prometheusTargets = {
-      nix_auto_update = [
-        "http://host.jellyfin.cyn.internal:9001/statefile.json"
-      ];
       node_systemd = [
         "host.jellyfin.cyn.internal:9000"
       ];

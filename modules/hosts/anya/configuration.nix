@@ -20,7 +20,6 @@
       inputs.self.modules.nixos.nix-build-machine-settings
 
       # inputs.self.modules.nixos.tailscale-client
-      (inputs.self.factory.nix-auto-update {desktop = true;})
       (inputs.self.factory.home-assistant-remote {
         bunny_user = "tk";
       })
@@ -151,9 +150,6 @@
   # Adding this host to the prometheus targets for the grafana host
   flake.modules.nixos.grafana = {
     prometheusTargets = {
-      nix_auto_update = [
-        "http://anya.cyn.internal:9001/statefile.json"
-      ];
       zfs = [
         "anya.cyn.internal:9134"
       ];

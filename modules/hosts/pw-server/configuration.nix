@@ -15,7 +15,6 @@
 
       inputs.self.modules.nixos.home-manager
       inputs.self.modules.nixos.prometheus-node-server
-      (inputs.self.factory.nix-auto-update {})
       inputs.self.modules.nixos.tk
     ];
 
@@ -158,9 +157,6 @@
   # Adding this host to the prometheus targets for the grafana host
   flake.modules.nixos.grafana = {
     prometheusTargets = {
-      nix_auto_update = [
-        "http://pw-server.cyn.internal:9001/statefile.json"
-      ];
       node_systemd = [
         "pw-server.cyn.internal:9000"
       ];

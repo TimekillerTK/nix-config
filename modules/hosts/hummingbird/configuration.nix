@@ -10,7 +10,6 @@
       inputs.self.modules.nixos.system-desktop
 
       # inputs.self.modules.nixos.tailscale-client
-      (inputs.self.factory.nix-auto-update {desktop = true;})
       (inputs.self.factory.home-assistant-remote {
         bunny_user = "astra";
       })
@@ -92,9 +91,6 @@
   # Adding this host to the prometheus targets for the grafana host
   flake.modules.nixos.grafana = {
     prometheusTargets = {
-      nix_auto_update = [
-        "http://hummingbird.cyn.internal:9001/statefile.json"
-      ];
       zfs = [
         "hummingbird.cyn.internal:9134"
       ];

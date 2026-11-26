@@ -15,7 +15,7 @@
   in {
     imports = [
       inputs.self.modules.nixos.system-minimal
-      (inputs.self.factory.nix-auto-update {})
+      inputs.self.modules.nixos.prometheus-node-server
       inputs.self.modules.nixos.home-manager
       inputs.self.modules.nixos.tk
       inputs.self.modules.generic.prometheusTargets
@@ -28,11 +28,8 @@
       # Normal home-manager config stuff goes here
     };
 
-    # Adding this host to the prometheus targets for nix auto update
+    # Adding this host to the prometheus targets
     prometheusTargets = {
-      nix_auto_update = [
-        "http://localhost:9001/statefile.json"
-      ];
       node_systemd = [
         "localhost:9000"
       ];
@@ -40,7 +37,7 @@
 
     # For accessing the WebUI remotely
     # TODO: Better way?
-    networking.firewall.allowedTCPPorts = [80 3000 9090 9000 9001];
+    networking.firewall.allowedTCPPorts = [80 3000 9090 9000];
 
     # Hostname
     networking.hostName = "grafana";
@@ -50,36 +47,6 @@
       retentionTime = "7d";
       globalConfig.scrape_interval = "5s";
       scrapeConfigs = [
-        # JSON exporter metrics
-        {
-          job_name = "nix_auto_update";
-          metrics_path = "/probe";
-          static_configs = [
-            {
-              targets = config.prometheusTargets.nix_auto_update;
-            } # What is serving target JSON file
-          ];
-          params = {
-            module = ["default"];
-          };
-          # We need to help prometheus find
-          # > http://<IPADDRESSHERE>:7979/probe?target=http://anya.cyn.internal:9001/statefile.json
-          relabel_configs = [
-            {
-              source_labels = ["__address__"];
-              target_label = "__param_target";
-            }
-            {
-              source_labels = ["__param_target"]; # set instance label to target anya.cyn.internal:9001
-              target_label = "instance";
-            }
-            {
-              target_label = "__address__"; # replace anya.cyn.internal:9001 with localhost:7979 for scraping JSON exporter (NOT our target exposing the JSON file)
-              replacement = "localhost:7979";
-            }
-          ];
-        }
-
         # Prometheus metrics for prometheus
         {
           job_name = "prometheus";
@@ -195,80 +162,6 @@
         }
       ];
 
-      exporters.node = {
-        enable = true;
-        port = 9000;
-        enabledCollectors = ["systemd" "textfile"];
-        extraFlags = ["--collector.textfile.directory=/var/lib/node-exporter-textfile"];
-        openFirewall = true;
-      };
-
-      exporters.json = {
-        enable = true;
-        port = 7979;
-        openFirewall = true;
-        configFile = pkgs.writeText "json-exporter.yml" ''
-          # NOTE: The returned value here for status is a dummy value
-          # not indicating anything, we need to match on the status
-          # string to see whether it is:
-          #
-          # - InProgress
-          # - ExitFail
-          # - ExitSuccess
-          modules:
-            default:
-              metrics:
-              - name: nix_auto_update
-                type: object
-                help: Service Status
-                path: '{$}' # pointing at root
-                labels:
-                  status: '{ .status }'
-                values:
-                  status: 1 # dummy, static value
-
-              # Timestamp - Last Run
-              - name: nix_auto_update
-                type: object
-                help: Timestamp of last run
-                path: '{ .last_run }'
-                labels:
-                  date: '{ .date }'
-                values:
-                  last_run_date: 1 # dummy, static value
-
-              # Last Update - Timestamp
-              - name: nix_auto_update
-                type: object
-                help: Timestamp of last update
-                path: '{ .last_update }'
-                labels:
-                  date: '{ .date }'
-                values:
-                  last_update_date: 1 # dummy, static value
-
-              # Last Update - Prev Commit SHA
-              - name: nix_auto_update
-                type: object
-                help: Timestamp of last update
-                path: '{ .last_update.prev_commit }'
-                labels:
-                  sha_short: '{ .sha_short }'
-                values:
-                  last_update_prev_sha: 1 # dummy, static value
-
-              # Last Update - Current Commit SHA
-              - name: nix_auto_update
-                type: object
-                help: Timestamp of last update
-                path: '{ .last_update.current_commit }'
-                labels:
-                  sha_short: '{ .sha_short }'
-                values:
-                  last_update_current_sha: 1 # dummy, static value
-        '';
-      };
-
       exporters.blackbox = {
         enable = true;
         port = 9115;
@@ -318,9 +211,12 @@
     };
     users.groups.truenas-exporter = {};
 
-    systemd.tmpfiles.rules = [
-      "d /var/lib/node-exporter-textfile 0755 truenas-exporter truenas-exporter -"
-    ];
+    # The textfile directory itself is created by prom-latest-generation, this only
+    # changes its owner so the TrueNAS exporter below can write to it
+    systemd.tmpfiles.settings."10-node-exporter-textfile"."/var/lib/node-exporter-textfile".d = {
+      user = "truenas-exporter";
+      group = "truenas-exporter";
+    };
 
     systemd.services.truenas-disk-exporter = let
       script = pkgs.writeShellScript "truenas-disk-exporter" ''

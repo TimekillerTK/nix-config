@@ -148,17 +148,6 @@ in {
     # Hostname
     networking.hostName = hostName;
 
-    # Node exporter textfile collector for qbt-wireguard tunnel metrics.
-    # Scoped to this host only (merges additively with the shared
-    # prometheus-node-desktop module, which sets enabledCollectors = ["systemd"]).
-    services.prometheus.exporters.node = {
-      enabledCollectors = ["textfile"];
-      extraFlags = ["--collector.textfile.directory=/var/lib/node-exporter-textfile"];
-    };
-    systemd.tmpfiles.rules = [
-      "d /var/lib/node-exporter-textfile 0755 root root -"
-    ];
-
     # Export qbt-wireguard tunnel health + leak-check metrics as a Prometheus
     # textfile for the node exporter textfile collector to pick up.
     systemd.services.wireguard-tunnel-exporter = let
