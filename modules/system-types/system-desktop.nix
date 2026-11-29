@@ -78,7 +78,7 @@
       unstable.signal-desktop # Messaging app
       unstable.flameshot # Simple Screenshotting
       pinta # Simple MS Paint replacement
-      tartube-yt-dlp # YT downloader
+      unstable.tartube # YT downloader
       libreoffice-qt # Office Suite
       lutris # Games Launcher
       rustdesk-flutter # TeamViewer alternative

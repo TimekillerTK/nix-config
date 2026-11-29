@@ -20,7 +20,7 @@
     boot.supportedFilesystems = ["zfs"];
 
     # ZFS-compatible kernel here
-    boot.kernelPackages = pkgs.linuxPackages_7_2;
+    boot.kernelPackages = pkgs.linuxPackages_6_18;
 
     boot.zfs = {
       forceImportRoot = lib.mkDefault false;
