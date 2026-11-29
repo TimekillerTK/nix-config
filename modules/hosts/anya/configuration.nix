@@ -139,6 +139,7 @@
     # System Packages
     environment.systemPackages = [
       pkgs.kdePackages.kdialog # pops up dialogs
+      pkgs.kdePackages.wallpaper-engine-plugin
       pkgs.pingtunnel
       pkgs.unstable.opencode
     ];
