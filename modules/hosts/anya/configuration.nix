@@ -90,7 +90,11 @@
         openttd # Transport Tycoon Deluxe
         unstable.vintagestory # Vintage Story
         devilutionx # Diablo I & Hellfire (best version)
-        syncthingtray
+        # FIXME: syncthingtray 2.1.7's test suite is incompatible with Qt 6.12
+        # (the "wrong API key" test expects `nobody:supersecret@` in the HTTP
+        # error string, but Qt now redacts the password), causing the build to
+        # fail in the check phase. Disable tests until upstream fixes it.
+        (syncthingtray.overrideAttrs (old: {doCheck = false;}))
 
         # Testing
         sl
