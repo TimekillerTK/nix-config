@@ -23,7 +23,8 @@
     };
 
     # The actual shortcut
-    programs.plasma.shortcuts.kwin."ToggleTerminal_0" = ["Alt+Space"];
+    programs.plasma.shortcuts.kwin."ToggleTerminal_0" =
+      if config.home.username == "tk" then ["Alt+Space"] else ["F12"];
 
     # Actually enable the kwin-toggleterminal script
     programs.plasma.configFile."kwinrc"."Plugins" = {
