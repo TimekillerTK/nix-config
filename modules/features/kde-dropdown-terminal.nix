@@ -6,7 +6,7 @@
   #
   # Next, in the dialog Add a property:
   #  Appearance & Fixes -> No titlebar and frame -> Force -> Enable/On/Yes
-  flake.modules.homeManager.kde-dropdown-terminal = {pkgs, ...}: {
+  flake.modules.homeManager.kde-dropdown-terminal = {pkgs, config, ...}: {
     home.packages = with pkgs; [
       local.kwin-toggleterminal
     ];
@@ -18,7 +18,7 @@
     # specifies WHICH TERMINAL we want to launch on first run and then toggle
     programs.plasma.configFile."kwinrc"."Script-toggleterminal" = {
       "0_windowClass".value = "org.wezfurlong.wezterm";
-      "0_launchCommand".value = "/home/tk/.nix-profile/bin/wezterm";
+      "0_launchCommand".value = "${config.home.homeDirectory}/.nix-profile/bin/wezterm";
       "0_hideOnFocusLoss".value = true;
     };
 
