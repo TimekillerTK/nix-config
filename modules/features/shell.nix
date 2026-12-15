@@ -3,8 +3,8 @@
   flake.modules.homeManager.shell = {pkgs, ...}: let
     myAliases = {
       # Replacements for some GNU Utils
-      top = "${pkgs.unstable.bottom}/bin/btm";
-      htop = "${pkgs.unstable.bottom}/bin/btm";
+      top = "${pkgs.unstable.btop}/bin/btop";
+      htop = "${pkgs.unstable.btop}/bin/btop";
       ls = "${pkgs.unstable.eza}/bin/eza --icons -F --group-directories-first --git --group";
       lt = "${pkgs.unstable.eza}/bin/eza --tree --level=2 --long --icons --git";
       cat = "${pkgs.unstable.bat}/bin/bat -pp";
@@ -35,7 +35,7 @@
       unstable.duf # df replacement
       unstable.ripgrep # grep replacement
       unstable.fzf # fuzzy finder
-      unstable.bottom # new top
+      unstable.btop # new top
 
       # Other
       # NOTE: When adding, you might need to force rebuild the font cache with:
