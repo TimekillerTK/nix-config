@@ -146,7 +146,6 @@
       pkgs.kdePackages.kdialog # pops up dialogs
       pkgs.kdePackages.wallpaper-engine-plugin
       pkgs.pingtunnel
-      pkgs.unstable.opencode
     ];
 
     # Generated with head -c4 /dev/urandom | od -A none -t x4

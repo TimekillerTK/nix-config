@@ -60,6 +60,34 @@
       capSysAdmin = true; # only needed for Wayland -- omit this when using with Xorg
       openFirewall = true;
     };
+
+    environment.systemPackages = [
+      pkgs.unstable.opencode
+    ];
+
+    sops.secrets.deepseek_api_key = {
+      sopsFile = ../../secrets/default.yml;
+      mode = "0444"; # readable by all users
+    };
+    sops.secrets.moonshotai_api_key = {
+      sopsFile = ../../secrets/default.yml;
+      mode = "0444"; # readable by all users
+    };
+
+    # OpenCode config, loaded for EVERY USER on the machine
+    environment.etc."opencode/opencode.json".text = ''
+      {
+        "$schema": "https://opencode.ai/config.json",
+        "providers": {
+          "deepseek": {
+            "settings": { "apiKey": "{file:/run/secrets/deepseek_api_key}" }
+          },
+          "moonshotai": {
+            "settings": { "apiKey": "{file:/run/secrets/moonshotai_api_key}" }
+          }
+        }
+      }
+    '';
   };
 
   flake.modules.homeManager.system-desktop = {pkgs, ...}: {
