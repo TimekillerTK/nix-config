@@ -100,6 +100,14 @@
         sl
       ];
 
+      # Use flameshot for the Ctrl+Alt+$ screenshot shortcut (anya only)
+      programs.plasma.shortcuts."org.kde.spectacle.desktop"."RectangularRegionScreenShot" = [];
+      programs.plasma.hotkeys.commands."flameshot" = {
+        name = "Take Screenshot with Flameshot";
+        key = "Ctrl+Alt+$";
+        command = "${pkgs.unstable.flameshot}/bin/flameshot gui";
+      };
+
       # Syncthing (personal cloud)
       services.syncthing = {
         enable = true;

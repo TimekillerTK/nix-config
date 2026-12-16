@@ -20,7 +20,7 @@
         "org.kde.spectacle.desktop"."_launch" = [];
         "org.kde.spectacle.desktop"."ActiveWindowScreenShot" = [];
         "org.kde.spectacle.desktop"."FullScreenScreenShot" = [];
-        "org.kde.spectacle.desktop"."RectangularRegionScreenShot" = ["Ctrl+Alt+$" "Ctrl+Shift+C"]; # Ctrl+Alt+Shift+4
+        "org.kde.spectacle.desktop"."RectangularRegionScreenShot" = lib.mkDefault ["Ctrl+Alt+$" "Ctrl+Shift+C"]; # Ctrl+Alt+Shift+4
         "org.kde.spectacle.desktop"."RecordRegion" = []; # Disable WIN+R
         "org.kde.spectacle.desktop"."WindowUnderCursorScreenShot" = [];
         kwin."Switch Window Left" = [];
