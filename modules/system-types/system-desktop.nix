@@ -18,7 +18,11 @@
       inputs.self.modules.nixos.terminal
       inputs.self.modules.nixos.prometheus-node-desktop
       inputs.self.modules.nixos.zfs
+      inputs.bootvine.nixosModules.default
     ];
+
+    # Fancy boot
+    services.bootvine.enable = true;
 
     # Configure keymap in Wayland
     services.xserver.xkb = {
