@@ -1,0 +1,10 @@
+--- a/inputhandler/xdgremotedesktopsystem.cpp
++++ b/inputhandler/xdgremotedesktopsystem.cpp
+@@ -21,6 +21,7 @@
+     QString(),
+     QStringLiteral("org.kde.plasma.bigscreen.inputhandler"),
+     QStringLiteral("plasma-bigscreen-inputhandler"),
++    QStringLiteral("plasma-bigscreen-swap-session"),
+ };
+ 
+ XdgRemoteDesktopSystem::XdgRemoteDesktopSystem()

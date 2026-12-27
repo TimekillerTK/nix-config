@@ -33,7 +33,10 @@
         home.username = "kiosk";
 
         home.packages = [
-          pkgs.kdePackages.plasma-bigscreen
+          # Patched build (pkgs.local.plasma-bigscreen): pre-authorizes the
+          # swap-session app ID so Bigscreen does not show the
+          # "Remote Control Requested" portal dialog on every login.
+          pkgs.local.plasma-bigscreen
         ];
 
         # Autostart Plasma Bigscreen on login, reusing the swap-session app
@@ -41,7 +44,7 @@
         # Exec=plasma-bigscreen-swap-session). It replaces plasmashell with the
         # Bigscreen shell in-place, so the kiosk user logs into the normal
         # plasma session and Bigscreen appears on top.
-        xdg.configFile."autostart/plasma-bigscreen-swap-session.desktop".source = "${pkgs.kdePackages.plasma-bigscreen}/share/applications/plasma-bigscreen-swap-session.desktop";
+        xdg.configFile."autostart/plasma-bigscreen-swap-session.desktop".source = "${pkgs.local.plasma-bigscreen}/share/applications/plasma-bigscreen-swap-session.desktop";
       };
     }
   ];
