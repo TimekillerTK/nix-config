@@ -134,6 +134,13 @@
       "com.logseq.Logseq"
     ];
 
+    # Preserve the existing Sunshine settings now that Nix owns its config.
+    services.sunshine.settings = {
+      encoder = "vaapi";
+      nvenc_twopass = "full_res";
+      output_name = "0";
+    };
+
     # Hostname
     networking.hostName = "anya";
 
