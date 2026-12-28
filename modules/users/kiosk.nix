@@ -45,16 +45,20 @@
         home.file.".local/share/Steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserTK";
         home.file.".steam/steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserTK";
 
+        # ES-DE declarative settings (immutable symlink; see dotfiles/es-de/es_settings.xml)
+        home.file."ES-DE/settings/es_settings.xml".source = ../../dotfiles/es-de/es_settings.xml;
+
         home.packages = [
+          pkgs.es-de
         ];
 
-        # Launch Steam into Big Picture Mode on login
-        xdg.configFile."autostart/steam-bigpicture.desktop".text = ''
+        # Launch ES-DE on login
+        xdg.configFile."autostart/es-de.desktop".text = ''
           [Desktop Entry]
           Type=Application
-          Name=Steam Big Picture
-          Exec=${pkgs.steam}/bin/steam -bigpicture
-          Icon=steam
+          Name=ES-DE
+          Exec=${pkgs.es-de}/bin/es-de --no-update-check
+          Icon=es-de
           Terminal=false
         '';
       };
