@@ -53,6 +53,16 @@
         # plasma session and Bigscreen appears on top.
         xdg.configFile."autostart/plasma-bigscreen-swap-session.desktop".source = "${pkgs.local.plasma-bigscreen}/share/applications/plasma-bigscreen-swap-session.desktop";
 
+        # Run Steam in the background on login
+        xdg.configFile."autostart/steam-silent.desktop".text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=Steam
+          Exec=${pkgs.steam}/bin/steam -silent
+          Icon=steam
+          Terminal=false
+        '';
+
         # Pinned favorites shown in the top "Favorites" row of the Bigscreen
         # home screen (~/.config/bigscreen-favs). `storageId` is the field used
         # to launch the app -> name/icon are display-only.
