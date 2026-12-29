@@ -33,6 +33,7 @@
 
       inputs.self.modules.nixos.tk
       inputs.self.modules.nixos.astra
+      inputs.self.modules.nixos.bb
     ];
 
     home-manager.users = let
