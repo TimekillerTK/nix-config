@@ -11,7 +11,11 @@
         pkgs,
         config,
         ...
-      }: {
+      }: let
+        steamShortcuts = pkgs.writeShellScript "steam-kiosk-shortcuts" ''
+          ${builtins.readFile ../../scripts/steam-kiosk-shortcuts.sh}
+        '';
+      in {
         users.users.kiosk.extraGroups = ["networkmanager"];
 
         # Shared group so tk and kiosk can both read/write everything in /data.
@@ -22,6 +26,28 @@
         systemd.tmpfiles.rules = [
           "d /data/SteamUserKiosk 2775 kiosk steam -"
         ];
+
+        # ES-DE's Steam importer only sees .desktop shortcuts, not the library,
+        # so regenerate kiosk's shortcuts from the shared /data library. Run
+        # once at boot and again whenever /data/steamapps changes.
+        systemd.services.steam-kiosk-shortcuts = {
+          description = "Generate Steam .desktop shortcuts for the kiosk user";
+          wantedBy = ["multi-user.target"];
+          after = ["systemd-tmpfiles-setup.service"];
+          serviceConfig = {
+            Type = "oneshot";
+            User = "kiosk"; # kiosk is in the `steam` group, so it can read /data
+            ExecStart = "${steamShortcuts}";
+          };
+        };
+
+        systemd.paths.steam-kiosk-shortcuts = {
+          wantedBy = ["multi-user.target"];
+          pathConfig = {
+            PathChanged = "/data/steamapps"; # regenerate when games are added/removed
+            Unit = "steam-kiosk-shortcuts.service";
+          };
+        };
 
         # Log kiosk in via Plasma Login Manager without a password. Rule
         # matches only the kiosk user.
@@ -63,6 +89,7 @@
 
         home.packages = [
           pkgs.es-de
+          pkgs.firefox
         ];
 
         # Launch ES-DE on login
