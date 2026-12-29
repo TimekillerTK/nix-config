@@ -7,6 +7,8 @@
     (self.factory.user "tk" true)
     {
       nixos.tk = {
+        users.groups.steam.members = ["tk"];
+
         users.users.tk = {
           extraGroups = ["networkmanager"];
           openssh.authorizedKeys.keys = [

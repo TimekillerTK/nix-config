@@ -24,8 +24,8 @@
       in {
         users.users.bb.extraGroups = ["networkmanager"];
 
-        # Shared group so tk and bb can both read/write everything in /data.
-        users.groups.steam.members = ["tk" "bb"];
+        # bb needs the shared `steam` group to read/write the shared library in /data.
+        users.groups.steam.members = ["bb"];
 
         # Pre-create bb's own Steam home on /data with setgid so its contents
         # inherit the steam group (consistent with the rest of /data).
