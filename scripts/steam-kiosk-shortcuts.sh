@@ -1,28 +1,28 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# steam-kiosk-shortcuts: generate Steam .desktop shortcuts for the kiosk user.
+# steam-kiosk-shortcuts: generate Steam .desktop shortcuts for the bb user.
 #
 # ES-DE's "import from Steam" importer on Linux does not read the Steam library;
 # it scans ~/.local/share/applications for .desktop files whose Exec key contains
 # `steam://rungameid`. Steam only writes those when you manually pick "Add desktop
-# shortcut" per game, so the kiosk user (fresh Steam home + auto-login) has none.
+# shortcut" per game, so the bb user (fresh Steam home + auto-login) has none.
 #
 # This script reconstructs them declaratively from the shared /data Steam library's
-# appmanifest_*.acf files, writing one shortcut per game into the kiosk user's
+# appmanifest_*.acf files, writing one shortcut per game into the bb user's
 # ~/.local/share/applications. It is driven by a systemd oneshot service (boot)
 # plus a path unit that re-runs it whenever /data/steamapps changes.
 
-dest="/home/kiosk/.local/share/applications"
+dest="/home/bb/.local/share/applications"
 mkdir -p "$dest"
 
 # --- Discover Steam library paths ------------------------------------------
-# Prefer the kiosk user's own libraryfolders.vdf so we mirror exactly what Steam
+# Prefer the bb user's own libraryfolders.vdf so we mirror exactly what Steam
 # shows that user; fall back to the shared /data library.
 libs_file=""
 for f in \
-  "/data/SteamUserKiosk/steamapps/libraryfolders.vdf" \
-  "/data/SteamUserKiosk/config/libraryfolders.vdf"; do
+  "/data/SteamUserBB/steamapps/libraryfolders.vdf" \
+  "/data/SteamUserBB/config/libraryfolders.vdf"; do
   if [ -r "$f" ]; then
     libs_file="$f"
     break

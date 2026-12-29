@@ -33,7 +33,6 @@
 
       inputs.self.modules.nixos.tk
       inputs.self.modules.nixos.astra
-      inputs.self.modules.nixos.bb
     ];
 
     home-manager.users = let
@@ -64,11 +63,6 @@
       astra.imports = home-imports-all-users;
       astra.home.file = home-file-all-users;
       astra.home.packages = with pkgs; [
-      ];
-
-      bb.imports = home-imports-all-users;
-      bb.home.file = home-file-all-users;
-      bb.home.packages = with pkgs; [
       ];
     };
 

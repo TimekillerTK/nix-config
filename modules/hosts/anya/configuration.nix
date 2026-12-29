@@ -42,7 +42,7 @@
       inputs.self.modules.nixos.home-manager
 
       inputs.self.modules.nixos.tk
-      inputs.self.modules.nixos.kiosk
+      inputs.self.modules.nixos.bb
     ];
 
     # NOTE: Temporarily disabled for testing
