@@ -58,22 +58,22 @@
         home.file.".local/share/Steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserKiosk";
         home.file.".steam/steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserKiosk";
 
-        # # ES-DE declarative settings (immutable symlink; see dotfiles/es-de/es_settings.xml)
+        # # ES-DE declarative settings
         # home.file."ES-DE/settings/es_settings.xml".source = ../../dotfiles/es-de/es_settings.xml;
 
         home.packages = [
           pkgs.es-de
         ];
 
-        # # Launch ES-DE on login
-        # xdg.configFile."autostart/es-de.desktop".text = ''
-        #   [Desktop Entry]
-        #   Type=Application
-        #   Name=ES-DE
-        #   Exec=${pkgs.es-de}/bin/es-de --no-update-check
-        #   Icon=es-de
-        #   Terminal=false
-        # '';
+        # Launch ES-DE on login
+        xdg.configFile."autostart/es-de.desktop".text = ''
+          [Desktop Entry]
+          Type=Application
+          Name=ES-DE
+          Exec=${pkgs.es-de}/bin/es-de --no-update-check
+          Icon=es-de
+          Terminal=false
+        '';
 
         # Run Steam in the background on login
         xdg.configFile."autostart/steam-silent.desktop".text = ''
