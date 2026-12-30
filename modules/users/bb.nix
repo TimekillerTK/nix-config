@@ -18,25 +18,21 @@
       in {
         users.users.bb.extraGroups = ["networkmanager"];
 
-        # bb needs the shared `steam` group to read/write the shared library in /data.
-        users.groups.steam.members = ["bb"];
-
-        # Pre-create bb's own Steam home on /data with setgid so its contents
-        # inherit the steam group (consistent with the rest of /data).
+        # Profile picture (Plasma login manager + lock screen)
         systemd.tmpfiles.rules = [
           "d /data/SteamUserBB 2775 bb steam -"
         ];
 
         # ES-DE's Steam importer only sees .desktop shortcuts, not the library,
-        # so regenerate bb's shortcuts from the shared /data library. Run
-        # once at boot and again whenever /data/steamapps changes.
+        # so regenerate bb's shortcuts from bb's /data/bb library. Run
+        # once at boot and again whenever /data/bb/steamapps changes.
         systemd.services.steam-kiosk-shortcuts = {
           description = "Generate Steam .desktop shortcuts for the bb user";
           wantedBy = ["multi-user.target"];
           after = ["systemd-tmpfiles-setup.service"];
           serviceConfig = {
             Type = "oneshot";
-            User = "bb"; # bb is in the `steam` group, so it can read /data
+            User = "bb"; # bb is in the `steam` group, so it can read /data/bb
             ExecStart = "${steamShortcuts}";
           };
         };
@@ -44,7 +40,7 @@
         systemd.paths.steam-kiosk-shortcuts = {
           wantedBy = ["multi-user.target"];
           pathConfig = {
-            PathChanged = "/data/steamapps"; # regenerate when games are added/removed
+            PathChanged = "/data/bb/steamapps"; # regenerate when games are added/removed
             Unit = "steam-kiosk-shortcuts.service";
           };
         };
@@ -60,11 +56,7 @@
         };
       };
 
-      homeManager.bb = {
-        pkgs,
-        config,
-        ...
-      }: {
+      homeManager.bb = {pkgs, ...}: {
         imports = [
           inputs.self.modules.homeManager.system-base
           inputs.plasma-manager6.homeModules.plasma-manager
@@ -77,19 +69,9 @@
         # NOTE: Must log in AT LEAST once to display
         home.file.".face".source = ./bb.jpg;
 
-        # NOTE: bb gets its OWN Steam home on /data (config, logs, CEF profile).
-        # DO NOT reuse tk's `/data/SteamUserTK`: Chromium/CEF stores its
-        # "Preferences"/"Local State"/"BrowserMetrics" as 0600/0700 files owned
-        # by whichever uid launched Steam, so a second uid sharing the same home
-        # gets "preferences" permission errors.
-        #
-        # To share the game library, set `/data` --manually-- as the primary game
-        # library to share game data
-        home.file.".local/share/Steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserBB";
-        home.file.".steam/steam".source = config.lib.file.mkOutOfStoreSymlink "/data/SteamUserBB";
-
-        # # ES-DE declarative settings
-        # home.file."ES-DE/settings/es_settings.xml".source = ../../dotfiles/es-de/es_settings.xml;
+        # NOTE: bb's Steam home (~/.local/share/Steam + ~/.steam/steam) is set
+        # up by the `steam` factory (modules/features/steam.nix), which points it
+        # at /data/bb so bb gets its own client + library, separate from tk/astra.
 
         home.packages = [
           pkgs.es-de

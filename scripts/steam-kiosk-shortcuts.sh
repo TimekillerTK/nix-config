@@ -8,28 +8,28 @@ set -euo pipefail
 # `steam://rungameid`. Steam only writes those when you manually pick "Add desktop
 # shortcut" per game, so the bb user (fresh Steam home + auto-login) has none.
 #
-# This script reconstructs them declaratively from the shared /data Steam library's
+# This script reconstructs them declaratively from bb's /data/bb Steam library's
 # appmanifest_*.acf files, writing one shortcut per game into the bb user's
 # ~/.local/share/applications. It is driven by a systemd oneshot service (boot)
-# plus a path unit that re-runs it whenever /data/steamapps changes.
+# plus a path unit that re-runs it whenever /data/bb/steamapps changes.
 
 dest="/home/bb/.local/share/applications"
 mkdir -p "$dest"
 
 # --- Discover Steam library paths ------------------------------------------
 # Prefer the bb user's own libraryfolders.vdf so we mirror exactly what Steam
-# shows that user; fall back to the shared /data library.
+# shows that user; fall back to bb's /data/bb library.
 libs_file=""
 for f in \
-  "/data/SteamUserBB/steamapps/libraryfolders.vdf" \
-  "/data/SteamUserBB/config/libraryfolders.vdf"; do
+  "/data/bb/steamapps/libraryfolders.vdf" \
+  "/data/bb/config/libraryfolders.vdf"; do
   if [ -r "$f" ]; then
     libs_file="$f"
     break
   fi
 done
 
-libs=(/data)
+libs=(/data/bb)
 if [ -n "$libs_file" ]; then
   mapfile -t libs < <(sed -n 's/^[[:space:]]*"path"[[:space:]]*"\([^"]*\)"/\1/p' "$libs_file")
 fi

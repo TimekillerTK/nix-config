@@ -7,8 +7,6 @@
     (self.factory.user "astra" true)
     {
       nixos.astra = {
-        users.groups.steam.members = ["astra"];
-
         users.users.astra = {
           extraGroups = ["networkmanager"];
           openssh.authorizedKeys.keys = [

@@ -35,6 +35,10 @@
 
       inputs.self.modules.nixos.home-manager
 
+      (inputs.self.factory.steam {
+        users = ["astra"];
+      })
+
       inputs.self.modules.nixos.astra
     ];
 

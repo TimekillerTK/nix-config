@@ -41,6 +41,10 @@
 
       inputs.self.modules.nixos.home-manager
 
+      (inputs.self.factory.steam {
+        users = ["tk" "bb"];
+      })
+
       inputs.self.modules.nixos.tk
       inputs.self.modules.nixos.bb
     ];
