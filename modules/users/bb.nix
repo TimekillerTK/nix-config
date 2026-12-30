@@ -15,12 +15,6 @@
         steamShortcuts = pkgs.writeShellScript "steam-kiosk-shortcuts" ''
           ${builtins.readFile ../../scripts/steam-kiosk-shortcuts.sh}
         '';
-
-        # AccountsService record pointing at bb's profile picture.
-        accountsUserFile = pkgs.writeText "bb-accountsservice-user" ''
-          [User]
-          Icon=/var/lib/AccountsService/icons/bb
-        '';
       in {
         users.users.bb.extraGroups = ["networkmanager"];
 
@@ -31,13 +25,6 @@
         # inherit the steam group (consistent with the rest of /data).
         systemd.tmpfiles.rules = [
           "d /data/SteamUserBB 2775 bb steam -"
-
-          # Profile picture (Plasma login manager + lock screen)
-          "d /var/lib/AccountsService 0775 root root -"
-          "d /var/lib/AccountsService/icons 0775 root root -"
-          "d /var/lib/AccountsService/users 0775 root root -"
-          "L+ /var/lib/AccountsService/icons/bb - - - - ${./bb.jpg}"
-          "L+ /var/lib/AccountsService/users/bb - - - - ${accountsUserFile}"
         ];
 
         # ES-DE's Steam importer only sees .desktop shortcuts, not the library,
@@ -85,6 +72,10 @@
 
         home.username = "bb";
         programs.plasma.enable = true;
+
+        # Profile picture (Plasma login manager + lock screen)
+        # NOTE: Must log in AT LEAST once to display
+        home.file.".face".source = ./bb.jpg;
 
         # NOTE: bb gets its OWN Steam home on /data (config, logs, CEF profile).
         # DO NOT reuse tk's `/data/SteamUserTK`: Chromium/CEF stores its
