@@ -18,10 +18,17 @@
       in {
         users.users.bb.extraGroups = ["networkmanager"];
 
-        # Profile picture (Plasma login manager + lock screen)
-        systemd.tmpfiles.rules = [
-          "d /data/SteamUserBB 2775 bb steam -"
-        ];
+        # Profile picture (Plasma login manager + lock screen). Force-copy the
+        # image into accounts-daemon's icon dir on every rebuild so changing
+        # bb.jpg + `nixos-rebuild` updates the avatar.
+        system.activationScripts.bb-avatar.text = ''
+          ${pkgs.coreutils}/bin/install -Dm0644 ${./bb.jpg} /var/lib/AccountsService/icons/bb
+          if [ ! -f /var/lib/AccountsService/users/bb ]; then
+            ${pkgs.coreutils}/bin/mkdir -p /var/lib/AccountsService/users
+            printf '[User]\nIcon=/var/lib/AccountsService/icons/bb\n' > /var/lib/AccountsService/users/bb
+            ${pkgs.coreutils}/bin/chmod 0600 /var/lib/AccountsService/users/bb
+          fi
+        '';
 
         # ES-DE's Steam importer only sees .desktop shortcuts, not the library,
         # so regenerate bb's shortcuts from bb's /data/bb library. Run
@@ -64,10 +71,6 @@
 
         home.username = "bb";
         programs.plasma.enable = true;
-
-        # Profile picture (Plasma login manager + lock screen)
-        # NOTE: Must log in AT LEAST once to display
-        home.file.".face".source = ./bb.jpg;
 
         # NOTE: bb's Steam home (~/.local/share/Steam + ~/.steam/steam) is set
         # up by the `steam` factory (modules/features/steam.nix), which points it
