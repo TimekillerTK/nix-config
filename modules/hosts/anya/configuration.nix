@@ -152,6 +152,10 @@
     hardware.keyboard.qmk.enable = true;
     hardware.keyboard.qmk.keychronSupport = true;
 
+    # Docker
+    virtualisation.docker.enable = true;
+    users.users.tk.extraGroups = ["docker"];
+
     # TODO: This is for GDM Login Screen settings, should probably be adapted to the KDE plasma
     # module (and Gnome module) as its very specific to those configs.
     systemd.tmpfiles.rules = let
