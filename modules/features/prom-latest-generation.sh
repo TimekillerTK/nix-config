@@ -84,6 +84,27 @@ for state in "${states[@]}"; do
   fi
 done
 
+# Overall generation status, derived from config *revision* rather than
+# generation number (which changes on every rebuild even for an identical
+# config). 0=OK, 1=Staged, 2=Reboot, 3=Unknown.
+rev_latest=${data[revision:latest]:-}
+rev_running=${data[revision:running]:-}
+rev_booted=${data[revision:booted]:-}
+
+status=3
+if [ -n "$rev_latest" ] && [ -n "$rev_running" ] && [ -n "$rev_booted" ] \
+  && [ "$rev_latest" != "unknown" ] \
+  && [ "$rev_running" != "unknown" ] \
+  && [ "$rev_booted" != "unknown" ]; then
+  if [ "$rev_latest" = "$rev_running" ] && [ "$rev_running" = "$rev_booted" ]; then
+    status=0
+  elif [ "$rev_latest" != "$rev_running" ] && [ "$rev_running" = "$rev_booted" ]; then
+    status=1
+  elif [ "$rev_latest" = "$rev_running" ] && [ "$rev_running" != "$rev_booted" ]; then
+    status=2
+  fi
+fi
+
 # Emits one metric family: <metric> <help> <field>
 # States without a value for the field are skipped.
 emit() {
@@ -114,6 +135,10 @@ tmp="$out.tmp"
     [ -z "${data[number:$state]:-}" ] || matched=1
     echo "nixos_generation_matched{state=\"$state\"} $matched"
   done
+
+  echo "# HELP nixos_generation_status Overall NixOS generation status: 0=OK 1=Staged 2=Reboot 3=Unknown"
+  echo "# TYPE nixos_generation_status gauge"
+  echo "nixos_generation_status $status"
 
   echo "# HELP nixos_generation_info Config revision and NixOS version of the system in this state"
   echo "# TYPE nixos_generation_info gauge"

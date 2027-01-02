@@ -209,7 +209,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "(3 - (nixos_generation_number{job=\"node-systemd\",state=\"latest\"} == bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"running\"}) - 2 * (nixos_generation_number{job=\"node-systemd\",state=\"running\"} == bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"booted\"})) or (3 * (1 - (nixos_generation_matched{job=\"node-systemd\",state=\"running\"} * ignoring(state) nixos_generation_matched{job=\"node-systemd\",state=\"booted\"})))",
+          "expr": "nixos_generation_status{job=\"node-systemd\"}",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
