@@ -71,7 +71,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "reboot needed"
+              "options": "status"
             },
             "properties": [
               {
@@ -80,14 +80,16 @@
                   {
                     "options": {
                       "0": {
-                        "color": "green",
-                        "index": 0,
                         "text": "OK"
                       },
                       "1": {
-                        "color": "orange",
-                        "index": 1,
+                        "text": "Staged"
+                      },
+                      "2": {
                         "text": "Reboot"
+                      },
+                      "3": {
+                        "text": "Unknown"
                       }
                     },
                     "type": "value"
@@ -104,8 +106,16 @@
                       "value": 0
                     },
                     {
-                      "color": "orange",
+                      "color": "yellow",
                       "value": 1
+                    },
+                    {
+                      "color": "orange",
+                      "value": 2
+                    },
+                    {
+                      "color": "red",
+                      "value": 3
                     }
                   ]
                 }
@@ -116,6 +126,30 @@
                   "mode": "gradient",
                   "type": "color-background"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "nixpkgs age (days)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "commit age (days)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 1
               }
             ]
           }
@@ -144,7 +178,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "nixos_generation_number{job=\"node-systemd\",state=\"latest\"} != bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"booted\"}",
+          "expr": "(3 - (nixos_generation_number{job=\"node-systemd\",state=\"latest\"} == bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"running\"}) - 2 * (nixos_generation_number{job=\"node-systemd\",state=\"running\"} == bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"booted\"})) or (3 * (1 - (nixos_generation_matched{job=\"node-systemd\",state=\"running\"} * ignoring(state) nixos_generation_matched{job=\"node-systemd\",state=\"booted\"})))",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
@@ -164,6 +198,34 @@
           "legendFormat": "__auto",
           "range": false,
           "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "(time() - nixos_generation_nixpkgs_timestamp_seconds{job=\"node-systemd\",state=\"running\"}) / 86400",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "C"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "(time() - nixos_generation_commit_timestamp_seconds{job=\"node-systemd\",state=\"running\"}) / 86400",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "__auto",
+          "range": false,
+          "refId": "D"
         }
       ],
       "title": "NixOS generations",
@@ -188,13 +250,17 @@
               "instance": 0,
               "Value #A": 1,
               "nixos_version": 2,
-              "revision": 3
+              "revision": 3,
+              "Value #C": 4,
+              "Value #D": 5
             },
             "renameByName": {
-              "Value #A": "reboot needed",
+              "Value #A": "status",
               "instance": "host",
               "nixos_version": "version",
-              "revision": "revision"
+              "revision": "revision",
+              "Value #C": "nixpkgs age (days)",
+              "Value #D": "commit age (days)"
             }
           }
         }
