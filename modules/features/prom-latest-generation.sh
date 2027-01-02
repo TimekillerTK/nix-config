@@ -34,16 +34,25 @@ if [ "${#numbers[@]}" -gt 0 ]; then
   latest_number=$(printf '%s\n' "${numbers[@]}" | sort -n | tail -n 1)
 fi
 
-# Prints the number of the generation whose link resolves to the given system
-# path, nothing if there is none.
+# Prints the number of the newest generation whose link resolves to the given
+# system path, nothing if there is none.
+#
+# Multiple generations can resolve to the same system after a no-op rebuild.
+# Choosing the newest makes running/booted match latest when the systems are
+# identical, even if their original generation numbers differ.
 find_number() {
-  local target=$1 n
+  local target=$1 n newest=""
   for n in "${numbers[@]}"; do
     if [ "$(readlink -f "$profiles_dir/system-$n-link")" = "$target" ]; then
-      printf '%s' "$n"
-      return 0
+      if [ -z "$newest" ] || [ "$n" -gt "$newest" ]; then
+        newest=$n
+      fi
     fi
   done
+
+  if [ -n "$newest" ]; then
+    printf '%s' "$newest"
+  fi
 }
 
 states=(latest running booted)
