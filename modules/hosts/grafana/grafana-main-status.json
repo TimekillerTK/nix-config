@@ -32,7 +32,7 @@
       },
       "id": 12,
       "panels": [],
-      "title": "nix-auto-update",
+      "title": "nixos generation",
       "type": "row"
     },
     {
@@ -45,19 +45,18 @@
           "color": {
             "mode": "thresholds"
           },
-          "mappings": [
-            {
-              "options": {
-                "match": "null",
-                "result": {
-                  "color": "text",
-                  "index": 0,
-                  "text": "Offline"
-                }
-              },
-              "type": "special"
-            }
-          ],
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": false,
+            "footer": {
+              "reducers": []
+            },
+            "inspect": false
+          },
+          "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -72,7 +71,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "status"
+              "options": "reboot needed"
             },
             "properties": [
               {
@@ -80,26 +79,43 @@
                 "value": [
                   {
                     "options": {
-                      "ExitFail": {
-                        "color": "red",
-                        "index": 2
-                      },
-                      "ExitSuccess": {
+                      "0": {
                         "color": "green",
-                        "index": 0
+                        "index": 0,
+                        "text": "OK"
                       },
-                      "InProgress": {
-                        "color": "yellow",
-                        "index": 1
-                      },
-                      "UpdateFailed": {
+                      "1": {
                         "color": "orange",
-                        "index": 3
+                        "index": 1,
+                        "text": "Reboot"
                       }
                     },
                     "type": "value"
                   }
                 ]
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": 0
+                    },
+                    {
+                      "color": "orange",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "mode": "gradient",
+                  "type": "color-background"
+                }
               }
             ]
           }
@@ -113,250 +129,23 @@
       },
       "id": 11,
       "options": {
-        "inlineEditing": true,
-        "panZoom": false,
-        "root": {
-          "background": {
-            "color": {
-              "fixed": "transparent"
-            }
-          },
-          "border": {
-            "color": {
-              "fixed": "dark-green"
-            }
-          },
-          "constraint": {
-            "horizontal": "left",
-            "vertical": "top"
-          },
-          "elements": [
-            {
-              "background": {
-                "color": {
-                  "field": "status",
-                  "fixed": "#D9D9D9"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "dark-green"
-                }
-              },
-              "config": {
-                "align": "center",
-                "color": {
-                  "fixed": "#000000"
-                },
-                "size": 20,
-                "text": {
-                  "field": "status",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "valign": "middle"
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "links": [],
-              "name": "status",
-              "placement": {
-                "height": 85,
-                "left": 2,
-                "rotation": 0,
-                "top": 5,
-                "width": 365
-              },
-              "type": "metric-value"
-            },
-            {
-              "background": {
-                "color": {
-                  "field": "last_run_date",
-                  "fixed": "#D9D9D9"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "dark-green"
-                }
-              },
-              "config": {
-                "align": "center",
-                "color": {
-                  "fixed": "#000000"
-                },
-                "size": 20,
-                "text": {
-                  "field": "last_run_date",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "valign": "middle"
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "links": [],
-              "name": "last_run_date",
-              "placement": {
-                "height": 50,
-                "left": 2,
-                "rotation": 0,
-                "top": 90,
-                "width": 365
-              },
-              "type": "metric-value"
-            },
-            {
-              "background": {
-                "color": {
-                  "field": "last_update_date",
-                  "fixed": "#D9D9D9"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "dark-green"
-                }
-              },
-              "config": {
-                "align": "center",
-                "color": {
-                  "fixed": "#000000"
-                },
-                "size": 20,
-                "text": {
-                  "field": "last_update_date",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "valign": "middle"
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "links": [],
-              "name": "last_update_date",
-              "placement": {
-                "height": 50,
-                "left": 2,
-                "rotation": 0,
-                "top": 140,
-                "width": 365
-              },
-              "type": "metric-value"
-            },
-            {
-              "background": {
-                "color": {
-                  "field": "before_sha",
-                  "fixed": "#D9D9D9"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "dark-green"
-                }
-              },
-              "config": {
-                "align": "center",
-                "color": {
-                  "fixed": "#000000"
-                },
-                "size": 20,
-                "text": {
-                  "field": "before_sha",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "valign": "middle"
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "links": [],
-              "name": "before_sha",
-              "placement": {
-                "height": 50,
-                "left": 2,
-                "rotation": 0,
-                "top": 190,
-                "width": 183
-              },
-              "type": "metric-value"
-            },
-            {
-              "background": {
-                "color": {
-                  "field": "current_sha",
-                  "fixed": "#D9D9D9"
-                }
-              },
-              "border": {
-                "color": {
-                  "fixed": "dark-green"
-                }
-              },
-              "config": {
-                "align": "center",
-                "color": {
-                  "fixed": "#000000"
-                },
-                "size": 20,
-                "text": {
-                  "field": "current_sha",
-                  "fixed": "",
-                  "mode": "field"
-                },
-                "valign": "middle"
-              },
-              "constraint": {
-                "horizontal": "left",
-                "vertical": "top"
-              },
-              "links": [],
-              "name": "after_sha",
-              "placement": {
-                "height": 50,
-                "left": 184,
-                "rotation": 0,
-                "top": 190,
-                "width": 183
-              },
-              "type": "metric-value"
-            }
-          ],
-          "name": "Element 1778823423662",
-          "placement": {
-            "height": 100,
-            "left": 0,
-            "rotation": 0,
-            "top": 0,
-            "width": 100
-          },
-          "type": "frame"
-        },
-        "showAdvancedTypes": true,
-        "tooltip": {
-          "disableForOneClick": false,
-          "mode": "single"
-        },
-        "zoomToContent": false
+        "cellHeight": "sm",
+        "enablePagination": false,
+        "frameIndex": 0,
+        "showHeader": true,
+        "sortBy": []
       },
       "pluginVersion": "12.3.6",
-      "repeat": "host",
-      "repeatDirection": "h",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "nix_auto_update_status{instance=~\"$host\"}",
+          "expr": "nixos_generation_number{job=\"node-systemd\",state=\"latest\"} != bool ignoring(state) nixos_generation_number{job=\"node-systemd\",state=\"booted\"}",
+          "format": "table",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
@@ -369,116 +158,49 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "nix_auto_update_last_run_date{instance=~\"$host\"}",
-          "hide": false,
+          "expr": "nixos_generation_info{job=\"node-systemd\",state=\"running\"}",
+          "format": "table",
           "instant": true,
           "legendFormat": "__auto",
           "range": false,
           "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "nix_auto_update_last_update_date{instance=~\"$host\"}",
-          "hide": false,
-          "instant": true,
-          "legendFormat": "__auto",
-          "range": false,
-          "refId": "C"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "nix_auto_update_last_update_prev_sha{instance=~\"$host\"}",
-          "hide": false,
-          "instant": true,
-          "legendFormat": "__auto",
-          "range": false,
-          "refId": "D"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "PBFA97CFB590B2093"
-          },
-          "editorMode": "code",
-          "exemplar": false,
-          "expr": "nix_auto_update_last_update_current_sha{instance=~\"$host\"}",
-          "hide": false,
-          "instant": true,
-          "legendFormat": "__auto",
-          "range": false,
-          "refId": "E"
         }
       ],
-      "title": "$host",
+      "title": "NixOS generations",
       "transformations": [
         {
-          "id": "labelsToFields",
-          "options": {
-            "keepLabels": ["instance", "date", "sha_short", "status"]
-          }
+          "id": "merge",
+          "options": {}
         },
         {
-          "id": "joinByField",
+          "id": "organize",
           "options": {
-            "byField": "instance",
-            "mode": "outerTabular"
-          }
-        },
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "status",
-                "date 1",
-                "date 2",
-                "sha_short 1",
-                "sha_short 2"
-              ]
+            "excludeByName": {
+              "Time": true,
+              "Value #B": true,
+              "__name__": true,
+              "__name__ 1": true,
+              "job": true,
+              "state": true
+            },
+            "includeByName": {},
+            "indexByName": {
+              "instance": 0,
+              "Value #A": 1,
+              "nixos_version": 2,
+              "revision": 3
+            },
+            "renameByName": {
+              "Value #A": "reboot needed",
+              "instance": "host",
+              "nixos_version": "version",
+              "revision": "revision"
             }
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "date 1",
-            "renamePattern": "last_run_date"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "date 2",
-            "renamePattern": "last_update_date"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "sha_short 1",
-            "renamePattern": "before_sha"
-          }
-        },
-        {
-          "id": "renameByRegex",
-          "options": {
-            "regex": "sha_short 2",
-            "renamePattern": "current_sha"
           }
         }
       ],
       "transparent": true,
-      "type": "canvas"
+      "type": "table"
     },
     {
       "collapsed": false,
@@ -1907,25 +1629,6 @@
         "refresh": 1,
         "regex": "",
         "sort": 2,
-        "type": "query"
-      },
-      {
-        "current": {
-          "text": "All",
-          "value": "$__all"
-        },
-        "definition": "label_values(nix_auto_update_status,instance)",
-        "includeAll": true,
-        "label": "host",
-        "name": "host",
-        "options": [],
-        "query": {
-          "qryType": 1,
-          "query": "label_values(nix_auto_update_status,instance)",
-          "refId": "PrometheusVariableQueryEditor-VariableQuery"
-        },
-        "refresh": 1,
-        "regex": "",
         "type": "query"
       }
     ]
