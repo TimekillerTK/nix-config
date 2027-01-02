@@ -18,6 +18,16 @@
       runtimeInputs = [pkgs.coreutils pkgs.jq];
       text = builtins.readFile ./prom-latest-generation.sh;
     };
+
+    # A clean checkout carries its full git SHA; a dirty checkout is prefixed
+    # with "pending-" (matching the 7-char short SHA length used in dashboards)
+    # while still keeping the full SHA after the prefix for future use.
+    revision =
+      if inputs.self.rev or null != null
+      then inputs.self.rev
+      else if inputs.self.dirtyRev or null != null
+      then "pending-" + lib.removeSuffix "-dirty" inputs.self.dirtyRev
+      else "unknown";
   in {
     services.prometheus.exporters.node = {
       enabledCollectors = ["textfile"];
@@ -35,7 +45,7 @@
     # Every generation carries information about the config it was built from,
     # which the exporter reads for the latest, running and booted generation.
     environment.etc."nixos-generation-info.json".text = builtins.toJSON {
-      revision = inputs.self.rev or inputs.self.dirtyRev or "unknown";
+      inherit revision;
       commit_timestamp = inputs.self.lastModified or null;
       nixpkgs_timestamp = inputs.nixpkgs.lastModified or null;
       nixos_version = config.system.nixos.version;

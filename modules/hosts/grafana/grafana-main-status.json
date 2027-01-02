@@ -223,7 +223,7 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "nixos_generation_info{job=\"node-systemd\",state=\"running\"}",
+          "expr": "label_replace(nixos_generation_info{job=\"node-systemd\",state=\"running\"}, \"revision\", \"$1\", \"revision\", \"(.{7}).*\")",
           "format": "table",
           "instant": true,
           "legendFormat": "__auto",
